@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__baybe__get_concept",
+      "mcp__baybe__get_schema",
+      "mcp__baybe__validate",
+      "mcp__baybe__recommend",
+      "mcp__baybe__parameter_importance",
+      "mcp__baybe__predict",
+      "mcp__baybe__list_recipes",
+      "mcp__baybe__get_recipe"
+    ]
+  }
+}

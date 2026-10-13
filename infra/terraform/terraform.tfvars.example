@@ -1,0 +1,19 @@
+# Copy to terraform.tfvars (gitignored) and fill in, or pass equivalent
+# -var flags from CI.
+
+aws_region          = "eu-central-1"
+acm_certificate_arn = "arn:aws:acm:eu-central-1:123456789012:certificate/00000000-0000-0000-0000-000000000000"
+
+# Supplied by CI as the git SHA of the image just built; set to any existing
+# tag for a manual first apply.
+image_tag = "latest"
+
+# Leave false until the gateway/compute-pool routing logic exists in
+# baybe_mcp (see variables.tf). Flipping this to true provisions a GPU ASG
+# that will sit idle (but billed while non-zero) with nothing routing to it.
+enable_compute_pools = false
+
+tags = {
+  Environment = "production"
+  Owner       = "your-team"
+}

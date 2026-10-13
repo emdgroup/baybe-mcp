@@ -1,0 +1,9 @@
+name: baybe-mcp
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - baybe[chem,insights]>=0.15
+      - mcp[cli]<2

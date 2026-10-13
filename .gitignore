@@ -7,3 +7,10 @@ build/
 .pytest_cache/
 .baybe_mcp_cache/
 recipes/
+
+# Terraform (.terraform.lock.hcl is intentionally NOT ignored — commit it)
+infra/terraform/.terraform/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+infra/terraform/terraform.tfvars
+infra/terraform/*.tfplan
