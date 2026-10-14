@@ -2,14 +2,14 @@
   <root>
     <mxCell id="0" />
     <mxCell id="1" parent="0" />
-    <mxCell id="title" value="baybe-mcp &amp;mdash; AWS Scaling Architecture (existing VPC, private-only)" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+    <mxCell id="title" value="baybe-mcp &amp;mdash; AWS Architecture (this branch: concurrency only)" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
       <mxGeometry x="40" y="10" width="900" height="30" as="geometry" />
     </mxCell>
     <mxCell id="internet" value="Clients&lt;br&gt;(within VPC / connected network:&lt;br&gt;VPN, Direct Connect, TGW, peering)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
-      <mxGeometry x="40" y="330" width="160" height="90" as="geometry" />
+      <mxGeometry x="40" y="280" width="160" height="90" as="geometry" />
     </mxCell>
     <mxCell id="awsCloud" value="AWS Cloud" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_aws_cloud_alt;strokeColor=#232F3E;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#232F3E;dashed=0;" vertex="1" parent="1">
-      <mxGeometry x="260" y="200" width="1700" height="720" as="geometry" />
+      <mxGeometry x="260" y="150" width="1700" height="460" as="geometry" />
     </mxCell>
     <mxCell id="route53" value="Route 53&lt;br&gt;(private hosted zone)" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#8C4FFF;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.route_53;" vertex="1" parent="awsCloud">
       <mxGeometry x="45" y="45" width="64" height="64" as="geometry" />
@@ -21,13 +21,13 @@
       <mxGeometry x="45" y="300" width="64" height="64" as="geometry" />
     </mxCell>
     <mxCell id="cw" value="CloudWatch Logs &amp;&lt;br&gt;Container Insights" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch_2;" vertex="1" parent="awsCloud">
-      <mxGeometry x="45" y="440" width="64" height="64" as="geometry" />
+      <mxGeometry x="195" y="300" width="64" height="64" as="geometry" />
     </mxCell>
     <mxCell id="aas" value="Application&lt;br&gt;Auto Scaling" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.application_auto_scaling;" vertex="1" parent="awsCloud">
-      <mxGeometry x="45" y="580" width="64" height="64" as="geometry" />
+      <mxGeometry x="45" y="440" width="64" height="64" as="geometry" />
     </mxCell>
     <mxCell id="vpc" value="VPC (existing &amp;mdash; not created by this Terraform)" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_vpc2;strokeColor=#8C4FFF;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#AAB7B8;dashed=0;" vertex="1" parent="awsCloud">
-      <mxGeometry x="240" y="45" width="1400" height="610" as="geometry" />
+      <mxGeometry x="320" y="45" width="1340" height="400" as="geometry" />
     </mxCell>
     <mxCell id="alb" value="Internal Application Load Balancer&lt;br&gt;(no public exposure; spans both private subnets)" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#8C4FFF;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.elastic_load_balancing;" vertex="1" parent="vpc">
       <mxGeometry x="45" y="45" width="64" height="64" as="geometry" />
@@ -36,37 +36,22 @@
       <mxGeometry x="300" y="45" width="64" height="64" as="geometry" />
     </mxCell>
     <mxCell id="subnetA" value="Private Subnet A (existing)" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_security_group;grStroke=0;strokeColor=#00A4A6;fillColor=#E6F6F7;verticalAlign=top;align=left;spacingLeft=30;fontColor=#147EBA;dashed=0;" vertex="1" parent="vpc">
-      <mxGeometry x="45" y="150" width="640" height="150" as="geometry" />
+      <mxGeometry x="45" y="150" width="600" height="150" as="geometry" />
     </mxCell>
     <mxCell id="gw1" value="Gateway Task" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ecs;" vertex="1" parent="subnetA">
-      <mxGeometry x="288" y="45" width="64" height="64" as="geometry" />
+      <mxGeometry x="268" y="45" width="64" height="64" as="geometry" />
     </mxCell>
     <mxCell id="subnetB" value="Private Subnet B (existing)" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_security_group;grStroke=0;strokeColor=#00A4A6;fillColor=#E6F6F7;verticalAlign=top;align=left;spacingLeft=30;fontColor=#147EBA;dashed=0;" vertex="1" parent="vpc">
-      <mxGeometry x="715" y="150" width="640" height="150" as="geometry" />
+      <mxGeometry x="675" y="150" width="600" height="150" as="geometry" />
     </mxCell>
     <mxCell id="gw2" value="Gateway Task" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ecs;" vertex="1" parent="subnetB">
-      <mxGeometry x="288" y="45" width="64" height="64" as="geometry" />
+      <mxGeometry x="268" y="45" width="64" height="64" as="geometry" />
     </mxCell>
-    <mxCell id="gwNote" value="ECS Fargate Service &amp;bull; 2&amp;ndash;10 tasks, spread across both private subnets &amp;bull; autoscale: ALB requests per target (this alone solves concurrency)" style="text;html=1;align=center;verticalAlign=top;fontSize=11;fontColor=#147EBA;whiteSpace=wrap;" vertex="1" parent="vpc">
-      <mxGeometry x="45" y="300" width="1310" height="30" as="geometry" />
+    <mxCell id="gwNote" value="ECS Fargate Service &amp;bull; 2&amp;ndash;10 tasks, spread across both private subnets &amp;bull; autoscale: ALB requests per target" style="text;html=1;align=center;verticalAlign=top;fontSize=11;fontColor=#147EBA;whiteSpace=wrap;" vertex="1" parent="vpc">
+      <mxGeometry x="45" y="305" width="1230" height="30" as="geometry" />
     </mxCell>
-    <mxCell id="cpuSubnet" value="CPU Compute Pool&lt;br&gt;(gated: enable_compute_pools; spans both private subnets when enabled)" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_security_group;grStroke=0;strokeColor=#5A6C86;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#5A6C86;dashed=1;" vertex="1" parent="vpc">
-      <mxGeometry x="45" y="350" width="630" height="190" as="geometry" />
-    </mxCell>
-    <mxCell id="ecsCpu" value="compute-cpu&lt;br&gt;ECS Fargate Service" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ecs;" vertex="1" parent="cpuSubnet">
-      <mxGeometry x="280" y="75" width="64" height="64" as="geometry" />
-    </mxCell>
-    <mxCell id="gpuSubnet" value="GPU Compute Pool&lt;br&gt;(gated, scale-to-zero; spans both private subnets when enabled)" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_security_group;grStroke=0;strokeColor=#5A6C86;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#5A6C86;dashed=1;" vertex="1" parent="vpc">
-      <mxGeometry x="725" y="350" width="630" height="190" as="geometry" />
-    </mxCell>
-    <mxCell id="ec2gpu" value="EC2 g4dn/g5&lt;br&gt;(Auto Scaling Group, min=0)" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ec2;" vertex="1" parent="gpuSubnet">
-      <mxGeometry x="190" y="75" width="64" height="64" as="geometry" />
-    </mxCell>
-    <mxCell id="ecsgpu" value="compute-gpu task&lt;br&gt;(1 GPU per task)" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ecs;" vertex="1" parent="gpuSubnet">
-      <mxGeometry x="380" y="75" width="64" height="64" as="geometry" />
-    </mxCell>
-    <mxCell id="legend" value="Solid = active today. Dashed grey = provisioned but gated behind enable_compute_pools (default: false) &amp;mdash; gateway routing logic and the GPU scale-from-zero metric are application code that does not exist in baybe_mcp yet. No VPC, public subnet, Internet Gateway, or NAT Gateway is created by this Terraform &amp;mdash; it deploys into a pre-existing VPC with exactly two private subnets; the ALB is internal only. See docs/architecture/aws-scaling-proposal.md." style="text;html=1;align=left;verticalAlign=top;fontSize=12;fontStyle=2;fontColor=#5A6C86;whiteSpace=wrap;" vertex="1" parent="1">
-      <mxGeometry x="260" y="930" width="1300" height="50" as="geometry" />
+    <mxCell id="legend" value="This branch implements concurrency only: gateway tasks, spread across the VPC's two existing private subnets, autoscale on ALB requests per target behind an internal ALB. No VPC, public subnet, Internet Gateway, or NAT Gateway is created by this Terraform. Per-call compute variance (routing expensive calls to a CPU/GPU pool) is a proposal only here &amp;mdash; its Terraform lives on feature/compute-pool-autoscaling. See docs/architecture/aws-scaling-proposal.md." style="text;html=1;align=left;verticalAlign=top;fontSize=12;fontStyle=2;fontColor=#5A6C86;whiteSpace=wrap;" vertex="1" parent="1">
+      <mxGeometry x="260" y="630" width="1300" height="60" as="geometry" />
     </mxCell>
     <mxCell id="e1" value="resolve internal DNS name" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;" edge="1" source="internet" target="route53" parent="1">
       <mxGeometry relative="1" as="geometry" />
@@ -83,12 +68,6 @@
     <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;" edge="1" source="alb" target="gw2" parent="vpc">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
-    <mxCell id="e6" value="Service Connect&lt;br&gt;(routing: not yet implemented)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#5A6C86;fontColor=#5A6C86;fontSize=11;" edge="1" source="gw1" target="ecsCpu" parent="vpc">
-      <mxGeometry relative="1" as="geometry" />
-    </mxCell>
-    <mxCell id="e7" value="Service Connect&lt;br&gt;(routing: not yet implemented)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#5A6C86;fontColor=#5A6C86;fontSize=11;" edge="1" source="gw1" target="ecsgpu" parent="vpc">
-      <mxGeometry relative="1" as="geometry" />
-    </mxCell>
     <mxCell id="e8" value="PrivateLink" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;" edge="1" source="ecr" target="vpce" parent="awsCloud">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
@@ -98,19 +77,7 @@
     <mxCell id="e10" value="image pull + logs&lt;br&gt;(no NAT needed)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;" edge="1" source="vpce" target="gw1" parent="vpc">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
-    <mxCell id="e11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#5A6C86;fontColor=#5A6C86;fontSize=11;" edge="1" source="vpce" target="ecsCpu" parent="vpc">
-      <mxGeometry relative="1" as="geometry" />
-    </mxCell>
-    <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#5A6C86;fontColor=#5A6C86;fontSize=11;" edge="1" source="vpce" target="ecsgpu" parent="vpc">
-      <mxGeometry relative="1" as="geometry" />
-    </mxCell>
     <mxCell id="e14" value="target-track:&lt;br&gt;ALB requests/target" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;" edge="1" source="aas" target="gw1" parent="awsCloud">
-      <mxGeometry relative="1" as="geometry" />
-    </mxCell>
-    <mxCell id="e15" value="target-track:&lt;br&gt;CPU utilization" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#5A6C86;fontColor=#5A6C86;fontSize=11;" edge="1" source="aas" target="ecsCpu" parent="awsCloud">
-      <mxGeometry relative="1" as="geometry" />
-    </mxCell>
-    <mxCell id="e16" value="step-scale:&lt;br&gt;custom metric (PendingRequests)&lt;br&gt;0 &amp;rarr; N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#5A6C86;fontColor=#5A6C86;fontSize=11;" edge="1" source="aas" target="ecsgpu" parent="awsCloud">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
   </root>

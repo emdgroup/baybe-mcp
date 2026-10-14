@@ -161,11 +161,11 @@ aws elbv2 describe-target-health --target-group-arn "$TG_ARN"
    ALB security group on the container port. There's no NAT Gateway in this
    VPC, so image pulls and log delivery go over the VPC Interface endpoints
    in `infra/terraform/endpoints.tf` — if those endpoints are missing,
-   misconfigured, or their security group doesn't allow the gateway/compute
-   security groups on 443, tasks can fail to pull the image or go healthy at
-   all. Check `aws ec2 describe-vpc-endpoints` for endpoint state, and
-   confirm `create_vpc_endpoints` wasn't set to `false` without the existing
-   VPC actually providing equivalents.
+   misconfigured, or their security group doesn't allow the gateway security
+   group on 443, tasks can fail to pull the image or go healthy at all.
+   Check `aws ec2 describe-vpc-endpoints` for endpoint state, and confirm
+   `create_vpc_endpoints` wasn't set to `false` without the existing VPC
+   actually providing equivalents.
 
 ### High latency / clients timing out on `recommend`/`predict`/`parameter_importance`
 
@@ -178,9 +178,10 @@ tasks won't help a single slow call. Options, in order of effort:
    that's expected behavior for a large GP fit, not a bug.
 2. Bump `gateway_cpu`/`gateway_memory` in `terraform.tfvars` and redeploy if
    tasks are memory/CPU constrained even for normal-sized calls.
-3. If this becomes a recurring problem, that's the signal to prioritize the
-   CPU/GPU compute-pool split (see deployment.md "Known gaps" #5 and the
-   architecture proposal) rather than working around it here.
+3. If this becomes a recurring problem, that's the signal to prioritize
+   building the CPU/GPU compute-pool split (see deployment.md "Known gaps" #5
+   and `feature/compute-pool-autoscaling`) rather than working around it
+   here.
 
 ### Terraform apply fails in CI with a state lock error
 

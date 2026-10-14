@@ -1,16 +1,19 @@
 # baybe-mcp AWS infrastructure
 
-Terraform for the topology in
+Terraform for the **concurrency** half of the topology in
 [docs/architecture/aws-scaling-proposal.md](../../docs/architecture/aws-scaling-proposal.md):
-a stateless ECS Fargate gateway behind an ALB (solves concurrency, works
-today), plus an optional CPU/GPU compute-pool split (`enable_compute_pools`,
-default `false` — see the comment on that variable in `variables.tf` for why
-it's off by default).
+a stateless ECS Fargate gateway behind an internal ALB, autoscaled on ALB
+request rate.
+
+**Scope note:** this branch solves concurrency only. The proposal's other
+problem — per-call compute variance (routing expensive calls to a CPU vs GPU
+compute pool) — is written up as a proposal in the architecture doc but its
+Terraform lives on a separate branch, `feature/compute-pool-autoscaling`, not
+here. See "Scope of this branch" in the architecture proposal for why.
 
 ## What this does and doesn't include
 
 - **Included:** ALB (internal), ECR, ECS cluster, the gateway service +
-  autoscaling, and (behind the flag) the CPU/GPU compute-pool services +
   autoscaling.
 - **Not included: a VPC.** This deploys into a pre-existing VPC with exactly
   two private subnets (`vpc_id`, `private_subnet_ids`) — no VPC, public
@@ -23,11 +26,9 @@ it's off by default).
   for ECR and CloudWatch Logs (`create_vpc_endpoints`, default `true`) so
   image pulls and log shipping work anyway — set it to `false` if the
   existing VPC already has them, to avoid duplicates.
-- **Not included:** the application-level routing logic in `baybe_mcp` that
-  would make the compute pools do anything (inspecting a call's search-space
-  size and forwarding it to the right pool), and the custom CloudWatch
-  metric publishing the GPU pool's scale-from-zero policy depends on. Until
-  that code exists, leave `enable_compute_pools = false`.
+- **Not included:** the CPU/GPU compute-pool split, and the
+  application-level routing logic in `baybe_mcp` it would depend on — see
+  the scope note above.
 - **Not included:** authentication/authorization in front of the MCP
   endpoint. Add this before pointing real credentials at the ALB — see "Open
   questions" in the architecture proposal.
@@ -42,9 +43,8 @@ CI needs an IAM role to assume — both are created once, outside this config:
 2. An IAM role that GitHub Actions can assume via OIDC
    (`token.actions.githubusercontent.com` as the trusted provider, trust
    policy scoped to this repo), with permissions to manage the resources in
-   this config (ECS, EC2, ALB, ECR, IAM, CloudWatch, Application
-   Auto Scaling, Service Discovery). Store its ARN as the
-   `AWS_DEPLOY_ROLE_ARN` GitHub Actions secret.
+   this config (ECS, ALB, ECR, IAM, CloudWatch, Application Auto Scaling).
+   Store its ARN as the `AWS_DEPLOY_ROLE_ARN` GitHub Actions secret.
 3. A DNS-validated ACM certificate for whatever hostname will front the ALB.
    Pass its ARN as `acm_certificate_arn`.
 
@@ -66,13 +66,3 @@ terraform apply
 CI (`.github/workflows/deploy.yml`) runs the same `plan` on pull requests and
 `apply` on merges to `main`, passing `-var image_tag=<git-sha>` so each
 deploy pins the exact image it just built.
-
-## Turning on the compute-pool split later
-
-Once `baybe_mcp` has gateway/compute-pool routing and GPU-metric publishing:
-
-1. Implement the routing + metric-publishing application code.
-2. Set `enable_compute_pools = true`.
-3. Re-tune `gateway_requests_per_target`, the GPU step-scaling thresholds,
-   and the routing size threshold (open question #1 in the architecture
-   proposal) against real traffic before trusting the defaults here.

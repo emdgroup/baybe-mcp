@@ -15,15 +15,3 @@ output "ecs_cluster_name" {
 output "gateway_service_name" {
   value = aws_ecs_service.gateway.name
 }
-
-output "compute_cpu_service_name" {
-  value = var.enable_compute_pools ? aws_ecs_service.compute_cpu[0].name : null
-}
-
-output "compute_gpu_service_name" {
-  value = var.enable_compute_pools ? aws_ecs_service.compute_gpu[0].name : null
-}
-
-output "service_discovery_namespace" {
-  value = aws_service_discovery_http_namespace.main.name
-}

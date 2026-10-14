@@ -27,11 +27,6 @@ private_route_table_ids = []
 # tag for a manual first apply.
 image_tag = "latest"
 
-# Leave false until the gateway/compute-pool routing logic exists in
-# baybe_mcp (see variables.tf). Flipping this to true provisions a GPU ASG
-# that will sit idle (but billed while non-zero) with nothing routing to it.
-enable_compute_pools = false
-
 tags = {
   Environment = "production"
   Owner       = "your-team"

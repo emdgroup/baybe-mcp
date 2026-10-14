@@ -26,12 +26,11 @@ Connect, VPN) — not from the public internet. See
 for the current diagram and `infra/terraform/network.tf` /
 `infra/terraform/endpoints.tf` for the details.
 
-**CPU/GPU compute pools** (`baybe-mcp-compute-cpu`, `baybe-mcp-compute-gpu`)
-are defined in Terraform but **not deployed** — they're gated behind the
-`enable_compute_pools` variable (default `false`) because the gateway-side
-routing logic they depend on doesn't exist in `baybe_mcp` yet. Until that
-changes, the gateway alone handles all traffic. See
-`infra/terraform/README.md` for what's needed to turn them on.
+**Scope:** this branch solves concurrency only — the gateway handles all
+traffic. The CPU/GPU compute-pool split (per-call compute variance) is a
+proposal in the architecture doc; its Terraform lives on a separate branch,
+`feature/compute-pool-autoscaling`, not merged here. There is no
+`compute-cpu`/`compute-gpu` service to look for in this deployment.
 
 There is currently **no authentication** in front of the ALB. Being internal
 to the VPC is not a substitute for auth — treat this as a known gap, not an
@@ -90,8 +89,8 @@ before merge. See [runbook.md](runbook.md#manual-deploy) for exact commands.
   (`gateway_requests_per_target`, default 500/min), between
   `gateway_min_count` (default 2) and `gateway_max_count` (default 10).
   This is the mechanism that addresses concurrency — it works with the
-  current single-process server, no app changes required.
-- **CPU/GPU pools**: inert (see above).
+  current single-process server, no app changes required. It is the only
+  compute tier in this branch (see "Scope" above).
 
 ## Observability
 
@@ -117,5 +116,5 @@ before merge. See [runbook.md](runbook.md#manual-deploy) for exact commands.
    (there's no dedicated `/healthz` route in `baybe_mcp.server`) — a
    container that's up but stuck could still pass health checks. See
    `infra/terraform/alb.tf` for the exact matcher.
-5. CPU/GPU compute-pool routing is unimplemented application code (see
-   above) — the Terraform exists but is dormant.
+5. CPU/GPU compute-pool split (per-call compute variance) is not implemented
+   on this branch at all — see `feature/compute-pool-autoscaling`.

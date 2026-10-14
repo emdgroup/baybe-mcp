@@ -62,34 +62,10 @@ resource "aws_security_group" "gateway" {
   tags = { Name = "${local.name}-gateway-sg" }
 }
 
-resource "aws_security_group" "compute" {
-  name_prefix = "${local.name}-compute-"
-  description = "CPU/GPU compute-pool tasks, reachable only from the gateway"
-  vpc_id      = data.aws_vpc.existing.id
-
-  ingress {
-    description     = "From gateway (Service Connect)"
-    from_port       = var.container_port
-    to_port         = var.container_port
-    protocol        = "tcp"
-    security_groups = [aws_security_group.gateway.id]
-  }
-
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  lifecycle { create_before_destroy = true }
-  tags = { Name = "${local.name}-compute-sg" }
-}
-
 resource "aws_security_group" "vpc_endpoints" {
   count       = var.create_vpc_endpoints ? 1 : 0
   name_prefix = "${local.name}-vpce-"
-  description = "Interface VPC endpoints (ECR, CloudWatch Logs), reachable from gateway/compute tasks"
+  description = "Interface VPC endpoints (ECR, CloudWatch Logs), reachable from gateway tasks"
   vpc_id      = data.aws_vpc.existing.id
 
   ingress {
@@ -97,7 +73,7 @@ resource "aws_security_group" "vpc_endpoints" {
     from_port       = 443
     to_port         = 443
     protocol        = "tcp"
-    security_groups = [aws_security_group.gateway.id, aws_security_group.compute.id]
+    security_groups = [aws_security_group.gateway.id]
   }
 
   egress {

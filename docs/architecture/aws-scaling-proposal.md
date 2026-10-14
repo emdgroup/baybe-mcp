@@ -18,6 +18,17 @@ NAT Gateway" framing below is superseded. See the current diagram:
 `infra/terraform/README.md` for the concrete inputs (`vpc_id`,
 `private_subnet_ids`).
 
+**Scope of this branch (2026-10-14):** `feature/hosted-mcp-server` implements
+**only the concurrency problem** (section 1 below) — the gateway, internal
+ALB, and its autoscaling. The per-call compute variance problem (section 2:
+the CPU/GPU pool split in "Proposed architecture" below) remains a
+**proposal only** here; its Terraform (`compute_cpu.tf`, `compute_gpu.tf`,
+the GPU Auto Scaling Group/capacity provider, the routing env vars, Service
+Connect) lives on a separate branch, `feature/compute-pool-autoscaling`,
+branched off this one. Everything below this point describes the full
+proposed design (both problems) as originally written; treat the CPU/GPU
+portions as the design this branch deliberately does not implement yet.
+
 ## Problem
 
 The current deployment model runs the MCP transport and the actual BayBE

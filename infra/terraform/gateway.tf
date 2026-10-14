@@ -16,17 +16,7 @@ resource "aws_ecs_task_definition" "gateway" {
         {
           containerPort = var.container_port
           protocol      = "tcp"
-          name          = "mcp"
         }
-      ]
-      environment = [
-        { name = "SERVICE_ROLE", value = "gateway" },
-        # Inert until the app-level routing split exists (see variables.tf
-        # note on enable_compute_pools). Service Connect DNS names below are
-        # reachable today even with enable_compute_pools = false; they just
-        # have nothing listening if the pools aren't deployed.
-        { name = "CPU_COMPUTE_ENDPOINT", value = "http://compute-cpu.${local.namespace_name}:${var.container_port}" },
-        { name = "GPU_COMPUTE_ENDPOINT", value = "http://compute-gpu.${local.namespace_name}:${var.container_port}" },
       ]
       logConfiguration = {
         logDriver = "awslogs"
@@ -56,19 +46,6 @@ resource "aws_ecs_service" "gateway" {
     target_group_arn = aws_lb_target_group.gateway.arn
     container_name   = "gateway"
     container_port   = var.container_port
-  }
-
-  service_connect_configuration {
-    enabled   = true
-    namespace = aws_service_discovery_http_namespace.main.arn
-
-    service {
-      port_name      = "mcp"
-      discovery_name = "gateway"
-      client_alias {
-        port = var.container_port
-      }
-    }
   }
 
   deployment_minimum_healthy_percent = 100
