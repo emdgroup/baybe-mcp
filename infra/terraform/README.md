@@ -9,16 +9,28 @@ it's off by default).
 
 ## What this does and doesn't include
 
-- **Included:** VPC, ALB, ECR, ECS cluster, the gateway service + autoscaling,
-  and (behind the flag) the CPU/GPU compute-pool services + autoscaling.
+- **Included:** ALB (internal), ECR, ECS cluster, the gateway service +
+  autoscaling, and (behind the flag) the CPU/GPU compute-pool services +
+  autoscaling.
+- **Not included: a VPC.** This deploys into a pre-existing VPC with exactly
+  two private subnets (`vpc_id`, `private_subnet_ids`) — no VPC, public
+  subnet, Internet Gateway, or NAT Gateway is created here. Consequently the
+  ALB is **internal**, not internet-facing: clients reach it from inside the
+  VPC or from whatever's connected to it (peering, Direct Connect, VPN),
+  which is managed outside this config. See `network.tf` and `endpoints.tf`.
+- **Not included: internet egress.** With no NAT Gateway, tasks have no path
+  to the public internet. `endpoints.tf` provisions VPC Interface endpoints
+  for ECR and CloudWatch Logs (`create_vpc_endpoints`, default `true`) so
+  image pulls and log shipping work anyway — set it to `false` if the
+  existing VPC already has them, to avoid duplicates.
 - **Not included:** the application-level routing logic in `baybe_mcp` that
   would make the compute pools do anything (inspecting a call's search-space
   size and forwarding it to the right pool), and the custom CloudWatch
   metric publishing the GPU pool's scale-from-zero policy depends on. Until
   that code exists, leave `enable_compute_pools = false`.
 - **Not included:** authentication/authorization in front of the MCP
-  endpoint. Add this before pointing real credentials at the ALB's public
-  DNS name — see "Open questions" in the architecture proposal.
+  endpoint. Add this before pointing real credentials at the ALB — see "Open
+  questions" in the architecture proposal.
 
 ## One-time bootstrap (do this manually, before first `terraform init`)
 

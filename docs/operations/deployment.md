@@ -10,11 +10,21 @@ For step-by-step incident/operational procedures, see
 
 | Component | AWS resource | Purpose |
 |---|---|---|
-| Public entrypoint | ALB `baybe-mcp-alb` | TLS termination, routes to the gateway |
+| Entrypoint (internal) | ALB `baybe-mcp-alb` | TLS termination, routes to the gateway — **internal**, not internet-facing |
 | MCP server | ECS Fargate service `baybe-mcp-gateway` | Stateless MCP server, horizontally autoscaled |
 | Image registry | ECR repo `baybe-mcp` | Tagged by git SHA, immutable tags |
 | Cluster | ECS cluster `baybe-mcp` | Container Insights enabled |
 | Logs | CloudWatch Logs `/ecs/baybe-mcp/gateway` | 30-day retention |
+| Egress replacement | VPC Interface endpoints (ECR, Logs) | Image pulls and log shipping, since there's no NAT Gateway |
+
+This deploys into a **pre-existing VPC with exactly two private subnets**
+(`vpc_id`, `private_subnet_ids`) — this config creates no VPC, no public
+subnet, no Internet Gateway, and no NAT Gateway. Clients reach the gateway's
+ALB from inside the VPC or from whatever's connected to it (peering, Direct
+Connect, VPN) — not from the public internet. See
+[aws-architecture.drawio.png](../architecture/aws-architecture.drawio.png)
+for the current diagram and `infra/terraform/network.tf` /
+`infra/terraform/endpoints.tf` for the details.
 
 **CPU/GPU compute pools** (`baybe-mcp-compute-cpu`, `baybe-mcp-compute-gpu`)
 are defined in Terraform but **not deployed** — they're gated behind the
@@ -23,9 +33,9 @@ routing logic they depend on doesn't exist in `baybe_mcp` yet. Until that
 changes, the gateway alone handles all traffic. See
 `infra/terraform/README.md` for what's needed to turn them on.
 
-There is currently **no authentication** in front of the ALB's public DNS
-name. Treat this as a known gap, not an oversight — see "Open questions" in
-the architecture proposal.
+There is currently **no authentication** in front of the ALB. Being internal
+to the VPC is not a substitute for auth — treat this as a known gap, not an
+oversight — see "Open questions" in the architecture proposal.
 
 ## Configuration
 
@@ -99,7 +109,7 @@ before merge. See [runbook.md](runbook.md#manual-deploy) for exact commands.
 
 ## Known gaps (tracked, not yet addressed)
 
-1. No auth in front of the public ALB endpoint.
+1. No auth in front of the ALB (internal-only is not a substitute for auth).
 2. No staging/pre-prod environment — merges to `main` go straight to the
    environment this config targets.
 3. No alarms wired to a notification channel.

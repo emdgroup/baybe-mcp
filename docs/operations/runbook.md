@@ -158,10 +158,14 @@ aws elbv2 describe-target-health --target-group-arn "$TG_ARN"
    built without it; rebuild and redeploy.
 4. If tasks start but the ALB never marks them healthy: likely a networking
    issue — confirm the gateway security group still allows ingress from the
-   ALB security group on the container port, and that private subnets have a
-   working NAT route (tasks need outbound to pull the image from ECR and,
-   depending on `--use-cache`, to the BayBE PyPI/GitHub sources if the cache
-   wasn't actually baked in).
+   ALB security group on the container port. There's no NAT Gateway in this
+   VPC, so image pulls and log delivery go over the VPC Interface endpoints
+   in `infra/terraform/endpoints.tf` — if those endpoints are missing,
+   misconfigured, or their security group doesn't allow the gateway/compute
+   security groups on 443, tasks can fail to pull the image or go healthy at
+   all. Check `aws ec2 describe-vpc-endpoints` for endpoint state, and
+   confirm `create_vpc_endpoints` wasn't set to `false` without the existing
+   VPC actually providing equivalents.
 
 ### High latency / clients timing out on `recommend`/`predict`/`parameter_importance`
 

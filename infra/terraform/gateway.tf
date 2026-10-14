@@ -48,7 +48,7 @@ resource "aws_ecs_service" "gateway" {
   launch_type     = "FARGATE"
 
   network_configuration {
-    subnets         = aws_subnet.private[*].id
+    subnets         = var.private_subnet_ids
     security_groups = [aws_security_group.gateway.id]
   }
 

@@ -4,6 +4,25 @@
 aws_region          = "eu-central-1"
 acm_certificate_arn = "arn:aws:acm:eu-central-1:123456789012:certificate/00000000-0000-0000-0000-000000000000"
 
+# Existing VPC and its two private subnets. This config creates no VPC, no
+# public subnet, no Internet Gateway, and no NAT Gateway (see network.tf).
+vpc_id              = "vpc-0123456789abcdef0"
+private_subnet_ids  = ["subnet-0123456789abcdef0", "subnet-0fedcba9876543210"]
+
+# Leave empty to restrict the internal ALB to the VPC's own CIDR. Add CIDRs
+# here only if clients reach it from a peered VPC or on-prem via Direct
+# Connect/VPN.
+allowed_ingress_cidr_blocks = []
+
+# Set to false only if the existing VPC already has ECR/CloudWatch Logs
+# interface endpoints — without a NAT Gateway, tasks need one or the other.
+create_vpc_endpoints = true
+
+# Only needed to also create a (free) S3 gateway endpoint for ECR image
+# layers. Leave empty if the existing VPC already has one, or if the dkr
+# interface endpoint handles layer pulls in your region (it does in most).
+private_route_table_ids = []
+
 # Supplied by CI as the git SHA of the image just built; set to any existing
 # tag for a manual first apply.
 image_tag = "latest"

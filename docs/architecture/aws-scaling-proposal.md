@@ -5,6 +5,19 @@
 **Scope:** Deployment topology only — no changes to the MCP protocol surface
 (tools/resources) described in the project [README](../../README.md).
 
+**Amendment (2026-10-14):** the implementation (`infra/terraform/`) deploys
+into a **pre-existing VPC with exactly two private subnets** — it creates no
+VPC, no public subnet, no Internet Gateway, and no NAT Gateway. The ALB
+described below is therefore **internal**, not internet-facing, and ECR/
+CloudWatch Logs access goes over VPC Interface endpoints instead of a NAT
+Gateway. The rest of this document (the gateway/CPU/GPU split, the
+reasoning, the open questions) is unaffected — only the "public ALB +
+NAT Gateway" framing below is superseded. See the current diagram:
+[aws-architecture.drawio](aws-architecture.drawio) /
+[aws-architecture.drawio.png](aws-architecture.drawio.png), and
+`infra/terraform/README.md` for the concrete inputs (`vpc_id`,
+`private_subnet_ids`).
+
 ## Problem
 
 The current deployment model runs the MCP transport and the actual BayBE
@@ -159,7 +172,8 @@ worth the client-side change.
 1. What's the actual threshold (search-space size / batch size) above which
    GPU meaningfully helps? Needs benchmarking against real BayBE workloads
    before the routing heuristic can be tuned with confidence.
-2. Authentication/authorization approach for the public ALB endpoint.
+2. Authentication/authorization approach for the ALB endpoint (now internal
+   per the amendment above, but still unauthenticated).
 3. Whether the team already operates EKS elsewhere (would favor an EKS +
    Karpenter GPU node group over a second ECS-on-EC2 service, to reuse
    existing operational tooling).

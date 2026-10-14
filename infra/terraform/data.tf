@@ -1,7 +1,3 @@
-data "aws_availability_zones" "available" {
-  state = "available"
-}
-
 data "aws_caller_identity" "current" {}
 
 # ECS-optimized AMI with GPU drivers preinstalled, for the GPU compute pool's
@@ -11,7 +7,6 @@ data "aws_ssm_parameter" "ecs_gpu_ami" {
 }
 
 locals {
-  azs             = slice(data.aws_availability_zones.available.names, 0, var.az_count)
   name            = var.project_name
   namespace_name  = "${var.project_name}.local"
   ecr_repository  = aws_ecr_repository.app.repository_url

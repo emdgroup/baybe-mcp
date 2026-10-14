@@ -33,7 +33,7 @@ resource "aws_launch_template" "gpu" {
 resource "aws_autoscaling_group" "gpu" {
   count               = var.enable_compute_pools ? 1 : 0
   name_prefix         = "${local.name}-gpu-"
-  vpc_zone_identifier = aws_subnet.private[*].id
+  vpc_zone_identifier = var.private_subnet_ids
   min_size            = 0
   max_size            = var.gpu_pool_max_instances
   desired_capacity    = 0
@@ -130,7 +130,7 @@ resource "aws_ecs_service" "compute_gpu" {
   }
 
   network_configuration {
-    subnets         = aws_subnet.private[*].id
+    subnets         = var.private_subnet_ids
     security_groups = [aws_security_group.compute.id]
   }
 

@@ -1,5 +1,5 @@
 output "alb_dns_name" {
-  description = "Public DNS name of the ALB. Point your MCP client at https://<this>/mcp (or a CNAME to it)."
+  description = "Internal DNS name of the ALB (not internet-resolvable). Point MCP clients inside the VPC / connected network at https://<this>/mcp, or a private Route 53 record aliased to it."
   value       = aws_lb.main.dns_name
 }
 

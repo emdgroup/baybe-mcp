@@ -15,18 +15,39 @@ variable "tags" {
   default     = {}
 }
 
-# --- Networking ---------------------------------------------------------
+# --- Networking: this config uses a pre-existing VPC, not one it creates --
 
-variable "vpc_cidr" {
-  description = "CIDR block for the VPC."
+variable "vpc_id" {
+  description = "ID of the existing VPC to deploy into. This config creates no VPC, no public subnet, no Internet Gateway, and no NAT Gateway — see network.tf."
   type        = string
-  default     = "10.42.0.0/16"
 }
 
-variable "az_count" {
-  description = "Number of availability zones to spread subnets across."
-  type        = number
-  default     = 2
+variable "private_subnet_ids" {
+  description = "The existing VPC's two private subnets. Every resource here (including the ALB, which is internal) is placed in these."
+  type        = list(string)
+
+  validation {
+    condition     = length(var.private_subnet_ids) == 2
+    error_message = "Exactly two private subnet IDs are expected (the existing VPC has only two)."
+  }
+}
+
+variable "allowed_ingress_cidr_blocks" {
+  description = "CIDR blocks allowed to reach the internal ALB. Defaults to the VPC's own CIDR; widen for connected networks (peered VPCs, on-prem via Direct Connect/VPN) that also need access."
+  type        = list(string)
+  default     = []
+}
+
+variable "create_vpc_endpoints" {
+  description = "Create Interface VPC endpoints for ECR/CloudWatch Logs. There's no NAT Gateway, so tasks need these (or equivalents the existing VPC already has) to pull images and ship logs. Set to false if the existing VPC already provides them."
+  type        = bool
+  default     = true
+}
+
+variable "private_route_table_ids" {
+  description = "Route table IDs for the two private subnets, used only to attach an S3 Gateway endpoint (free, backs ECR image layers). Leave empty to skip it if the existing VPC already has one."
+  type        = list(string)
+  default     = []
 }
 
 # --- Container image ------------------------------------------------------
