@@ -177,3 +177,19 @@ def test_allowed_hosts_env_var_survives_baybe_import():
         timeout=300,
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_healthz_bypasses_host_allow_list(monkeypatch):
+    """The ALB probes by task IP, which isn't an allowed Host for /mcp."""
+    from starlette.testclient import TestClient
+
+    monkeypatch.setattr(
+        server.mcp.settings,
+        "transport_security",
+        server._transport_security(["baybe-mcp.example.com"]),
+    )
+    app = server.mcp.streamable_http_app()
+    with TestClient(app, base_url="http://172.29.35.47:8000") as client:
+        response = client.get("/healthz")
+    assert response.status_code == 200
+    assert response.json()["status"] == "ok"

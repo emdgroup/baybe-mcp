@@ -135,3 +135,42 @@ class TestRecipes:
         monkeypatch.setattr(recipes, "fetch_text", lambda *a, **k: None)
         idx = recipes.build_recipes_index(tmp_path / "does_not_exist")
         assert idx["topics"] == {}
+
+
+def test_build_bakes_pages_for_offline_serving(monkeypatch, tmp_path):
+    """Concept pages and doc recipes are cached at build time, not on first use.
+
+    Deployed containers can't reach GitHub at run time (egress firewall), so
+    anything not baked into the cache is unavailable.
+    """
+    import baybe_mcp.concepts as concepts
+    from baybe_mcp import server
+
+    v = version.get_baybe_version()
+
+    def fake_github(url, timeout=10.0):
+        pages = {
+            f"docs/concepts?ref={v}": json.dumps(
+                [{"name": "serialization.md", "type": "file"}]
+            ),
+            "docs/concepts/serialization.md": "# Serialization",
+            f"examples?ref={v}": json.dumps([{"name": "Basics", "type": "dir"}]),
+            f"examples/Basics?ref={v}": json.dumps(
+                [{"name": "start.py", "type": "file"}]
+            ),
+            "examples/Basics/start.py": "print('recipe')",
+        }
+        return next((body for end, body in pages.items() if url.endswith(end)), None)
+
+    monkeypatch.setattr(concepts, "fetch_text", fake_github)
+    monkeypatch.setattr(recipes, "fetch_text", fake_github)
+    server._build_concepts(tmp_path)
+    server._build_recipes(tmp_path)
+
+    offline = lambda *a, **k: None  # noqa: E731
+    monkeypatch.setattr(concepts, "fetch_text", offline)
+    monkeypatch.setattr(recipes, "fetch_text", offline)
+    monkeypatch.setattr(server, "_CACHE_DIR", str(tmp_path))
+    monkeypatch.setattr(server, "_RECIPES_DIR", str(tmp_path / "no_user_recipes"))
+    assert server.get_concept("serialization") == "# Serialization"
+    assert server.get_recipe("Basics", "start.py") == "print('recipe')"

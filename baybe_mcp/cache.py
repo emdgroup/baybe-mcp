@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 # Bump whenever the structure of any built resource changes, so that caches
 # produced by older code are rebuilt even if the BayBE version is unchanged.
-RESOURCE_FORMAT_VERSION = 2
+RESOURCE_FORMAT_VERSION = 3
 
 DEFAULT_CACHE_DIR = ".baybe_mcp_cache"
 DEFAULT_RECIPES_DIR = "recipes"

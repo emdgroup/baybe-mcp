@@ -133,12 +133,12 @@ aws elbv2 describe-target-health --target-group-arn "$TG_ARN"
    unhandled exceptions, or OOM kills.
 3. Check recent deploys: `aws ecs describe-services ...` (above) — is a bad
    rollout in progress? If so, roll back (above) rather than waiting it out.
-4. Remember the health check caveat in deployment.md: it accepts any HTTP
-   2xx-4xx response, so a container that's technically up but wedged can
-   still look "healthy" to the ALB. If the ALB says healthy but clients
-   report errors, the problem is likely application-level (BayBE exception,
-   bad config from a client), not infra — check logs for the actual MCP
-   tool error, not just task/ALB health.
+4. The health check (`GET /healthz`) only proves the server process is up.
+   If the ALB says healthy but clients report errors, the problem is likely
+   application-level: a BayBE exception, a bad config from a client, or
+   requests rejected with "Invalid Host header" because the client's
+   hostname isn't in `BAYBEMCP_ALLOWED_HOSTS`. Check the logs for the actual
+   error, not just task/ALB health.
 
 ### Gateway tasks failing to start / crash-looping
 

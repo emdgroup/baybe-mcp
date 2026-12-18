@@ -112,9 +112,10 @@ before merge. See [runbook.md](runbook.md#manual-deploy) for exact commands.
 2. No staging/pre-prod environment — merges to `main` go straight to the
    environment this config targets.
 3. No alarms wired to a notification channel.
-4. The ALB health check matches any HTTP response in the 200-499 range
-   (there's no dedicated `/healthz` route in `baybe_mcp.server`) — a
-   container that's up but stuck could still pass health checks. See
-   `infra/terraform/alb.tf` for the exact matcher.
+4. The ALB health check (`GET /healthz`, expects 200) only proves the
+   process is up and serving HTTP. It doesn't exercise BayBE, so a task that
+   answers `/healthz` but fails every tool call still looks healthy. Clients
+   can't call `/healthz` themselves: an ALB listener rule answers it with a
+   404, while the ALB's own health checks go straight to the tasks.
 5. CPU/GPU compute-pool split (per-call compute variance) is not implemented
    on this branch at all — see `feature/compute-pool-autoscaling`.

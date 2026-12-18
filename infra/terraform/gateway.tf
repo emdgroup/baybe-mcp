@@ -62,6 +62,10 @@ resource "aws_ecs_service" "gateway" {
     container_port   = var.container_port
   }
 
+  # Importing BayBE/PyTorch takes a while; don't let health checks kill the
+  # task before the server is listening.
+  health_check_grace_period_seconds = 120
+
   deployment_minimum_healthy_percent = 100
   deployment_maximum_percent         = 200
 

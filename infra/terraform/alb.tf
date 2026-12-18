@@ -18,14 +18,9 @@ resource "aws_lb_target_group" "gateway" {
   target_type = "ip"
 
   health_check {
-    protocol = "HTTP"
-    path     = "/"
-    # The MCP streamable-http endpoint doesn't currently expose a dedicated
-    # health-check route, so any HTTP response (even a 4xx from a GET
-    # against the MCP endpoint) is treated as "the process is alive". Add a
-    # real /healthz route to baybe_mcp.server and tighten this matcher
-    # before relying on it for production traffic.
-    matcher             = "200-499"
+    protocol            = "HTTP"
+    path                = "/healthz"
+    matcher             = "200"
     interval            = 30
     healthy_threshold   = 2
     unhealthy_threshold = 3
@@ -57,5 +52,27 @@ resource "aws_lb_listener" "https" {
   default_action {
     type             = "forward"
     target_group_arn = aws_lb_target_group.gateway.arn
+  }
+}
+
+# Keep /healthz internal to the load balancer. ALB health checks go straight
+# to the targets and bypass listener rules, so they still reach it.
+resource "aws_lb_listener_rule" "hide_healthz" {
+  listener_arn = aws_lb_listener.https.arn
+  priority     = 1
+
+  condition {
+    path_pattern {
+      values = ["/healthz", "/healthz/*"]
+    }
+  }
+
+  action {
+    type = "fixed-response"
+    fixed_response {
+      content_type = "text/plain"
+      message_body = "Not Found"
+      status_code  = "404"
+    }
   }
 }

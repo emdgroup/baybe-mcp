@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import logging
 import os
 import pkgutil
 from typing import Any
@@ -174,6 +175,16 @@ objective, measurements). Nothing persists server-side.
 """
 
 mcp = FastMCP("baybe-mcp", instructions=_WORKFLOW)
+
+
+# Plain HTTP route outside the MCP transport, so it isn't subject to the
+# Host-header allow-list: load balancers probe it by task IP.
+@mcp.custom_route("/healthz", methods=["GET"], include_in_schema=False)
+async def healthz(request):
+    """Liveness probe for load balancers (HTTP transport only)."""
+    from starlette.responses import JSONResponse
+
+    return JSONResponse({"status": "ok", "baybe": baybe.__version__})
 
 
 # ---------------------------------------------------------------------------
@@ -431,33 +442,38 @@ def recipe_file_resource(topic: str, filename: str) -> str:
 
 
 def _build_recipes(cache_dir, recipes_dir=None) -> None:
-    """Cache builder for the recipes index.
+    """Cache builder for the recipes index and every recipe file.
 
-    Doc recipe files are fetched lazily; user recipe files are baked into the
-    cache now so they are served without touching the recipes dir at run time.
+    Doc recipe files are downloaded now, not on first use, so the server works
+    where GitHub is unreachable at run time (e.g. behind an egress firewall).
+    User recipe files are copied so the recipes dir isn't needed at run time.
     """
-    from baybe_mcp.recipes import build_recipes_index
+    from pathlib import Path
+
+    from baybe_mcp.recipes import build_recipes_index, fetch_recipe
 
     index = build_recipes_index(recipes_dir)
     (cache_dir / "recipes_index.json").write_text(json.dumps(index, indent=2))
 
-    if recipes_dir is None:
-        return
-    from pathlib import Path
-
-    recipes_dir = Path(recipes_dir)
     for entries in index.get("topics", {}).values():
         for entry in entries:
-            if entry.get("source") != "user":
-                continue
             uri = entry["resource"].removeprefix("baybe://recipes/")
             topic, _, filename = uri.partition("/")
-            src = _find_user_recipe(recipes_dir, topic, filename)
-            if src is None:
+            if entry.get("source") == "user":
+                if recipes_dir is None:
+                    continue
+                src = _find_user_recipe(Path(recipes_dir), topic, filename)
+                content = src.read_text() if src is not None else None
+            else:
+                content = fetch_recipe(topic, filename)
+            if content is None:
+                logging.getLogger(__name__).warning(
+                    "Could not cache recipe %s/%s", topic, filename
+                )
                 continue
             dest = cache_dir / "recipes" / topic / filename
             dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_text(src.read_text())
+            dest.write_text(content)
 
 
 def _find_user_recipe(recipes_dir, topic: str, filename: str):
@@ -482,18 +498,27 @@ def concepts_index_resource() -> str:
 def concept_resource(name: str) -> str:
     """Return the raw Markdown of a single BayBE concept page.
 
-    Fetched lazily and cached on first access.
+    Served from the resource cache; fetched from GitHub only if missing.
     """
     return _concept_payload(name)
 
 
 def _build_concepts(cache_dir, recipes_dir=None) -> None:
-    """Cache builder for the concepts index (pages fetched lazily)."""
-    from baybe_mcp.concepts import build_concepts_index
+    """Cache builder for the concepts index and every concept page."""
+    from baybe_mcp.concepts import build_concepts_index, fetch_concept
 
-    (cache_dir / "concepts_index.json").write_text(
-        json.dumps(build_concepts_index(), indent=2)
-    )
+    index = build_concepts_index()
+    (cache_dir / "concepts_index.json").write_text(json.dumps(index, indent=2))
+
+    for entry in index.get("concepts", []):
+        name = entry["concept"]
+        content = fetch_concept(name)
+        if content is None:
+            logging.getLogger(__name__).warning("Could not cache concept %s", name)
+            continue
+        dest = cache_dir / "concepts" / f"{name}.md"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(content)
 
 
 @mcp.tool()
