@@ -9,6 +9,12 @@ variable "aws_region" {
   type        = string
 }
 
+variable "application_tag" {
+  description = "Value of the Application tag put on every resource, used to find everything this stack created."
+  type        = string
+  default     = "baybemcp"
+}
+
 variable "tags" {
   description = "Extra tags applied to all resources."
   type        = map(string)
@@ -57,6 +63,17 @@ variable "image_tag" {
   type        = string
 }
 
+variable "cpu_architecture" {
+  description = "Fargate CPU architecture; the image must be built for the same platform. ARM64 builds natively on Apple Silicon and is ~20% cheaper."
+  type        = string
+  default     = "ARM64"
+
+  validation {
+    condition     = contains(["ARM64", "X86_64"], var.cpu_architecture)
+    error_message = "cpu_architecture must be ARM64 or X86_64."
+  }
+}
+
 variable "container_port" {
   description = "Port the baybe-mcp server listens on inside the container."
   type        = number
@@ -66,8 +83,21 @@ variable "container_port" {
 # --- TLS -----------------------------------------------------------------
 
 variable "acm_certificate_arn" {
-  description = "ARN of a pre-existing, DNS-validated ACM certificate for the ALB's HTTPS listener."
+  description = "Existing ACM certificate for the ALB's HTTPS listener. Leave null to have Terraform request one for domain_name, validated in route53_zone_id."
   type        = string
+  default     = null
+}
+
+variable "domain_name" {
+  description = "Hostname clients use, e.g. baybe-mcp.hpc-ecr.dev.uptimize.merckgroup.com. Gets an alias record to the internal ALB."
+  type        = string
+  default     = null
+}
+
+variable "route53_zone_id" {
+  description = "Route 53 zone that owns domain_name; used for the certificate's DNS validation and the alias record."
+  type        = string
+  default     = null
 }
 
 # --- Gateway (this is the entire compute tier in this branch's scope) ----
@@ -100,6 +130,26 @@ variable "gateway_requests_per_target" {
   description = "Target ALB requests-per-minute per gateway task for autoscaling (tune against real traffic)."
   type        = number
   default     = 500
+}
+
+variable "alb_idle_timeout_seconds" {
+  description = "ALB idle timeout. Must exceed the longest expected tool call."
+  type        = number
+  default     = 900
+}
+
+variable "business_hours_schedule" {
+  description = "Scale the gateway to 0 outside business hours. Set to null to keep it running around the clock."
+  type = object({
+    timezone        = string
+    scale_up_cron   = string
+    scale_down_cron = string
+  })
+  default = {
+    timezone        = "Europe/Berlin"
+    scale_up_cron   = "cron(0 7 ? * MON-FRI *)"
+    scale_down_cron = "cron(0 19 ? * MON-FRI *)"
+  }
 }
 
 variable "log_retention_days" {

@@ -4,6 +4,10 @@ resource "aws_lb" "main" {
   load_balancer_type = "application"
   security_groups    = [aws_security_group.alb.id]
   subnets            = var.private_subnet_ids
+
+  # recommend/parameter_importance calls can run for minutes with no bytes on
+  # the wire; the 60s default would cut them off.
+  idle_timeout = var.alb_idle_timeout_seconds
 }
 
 resource "aws_lb_target_group" "gateway" {
@@ -48,7 +52,7 @@ resource "aws_lb_listener" "https" {
   port              = 443
   protocol          = "HTTPS"
   ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
-  certificate_arn   = var.acm_certificate_arn
+  certificate_arn   = local.certificate_arn
 
   default_action {
     type             = "forward"

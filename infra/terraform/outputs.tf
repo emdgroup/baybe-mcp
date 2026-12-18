@@ -3,6 +3,11 @@ output "alb_dns_name" {
   value       = aws_lb.main.dns_name
 }
 
+output "service_url" {
+  description = "MCP endpoint URL, if domain_name is set."
+  value       = var.domain_name == null ? null : "https://${var.domain_name}/mcp"
+}
+
 output "ecr_repository_url" {
   description = "Push images here; CI tags with the git SHA and passes it as -var image_tag."
   value       = aws_ecr_repository.app.repository_url

@@ -18,6 +18,11 @@ RUN uv run python -m baybe_mcp.server build --cache-dir /app/.baybe_mcp_cache
 ENV PATH="/app/.venv/bin:$PATH"
 EXPOSE 8000
 
+# App files stay root-owned and read-only to the runtime user; the server
+# tolerates a read-only cache (writes on cache miss are best-effort).
+RUN useradd --system --no-create-home --uid 10001 app
+USER 10001
+
 ENTRYPOINT ["python", "-m", "baybe_mcp.server", "run", \
   "--transport", "streamable-http", \
   "--host", "0.0.0.0", \

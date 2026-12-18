@@ -174,8 +174,11 @@ object/array or a JSON string):
 **DataFrame formats** (measurements, candidates, pending experiments):
 
 - **records**: `[{"x1": 1.0, "x2": 10.0, "y": 0.5}, ...]`
-- **base64**: BayBE's native base64-encoded pickle string
 - **constructor dict**: `{"constructor": "from_records", "data": [...]}`
+  (`from_records` or `from_dict`)
+
+BayBE's base64 format is not accepted as input: it is a pickle, and unpickling
+client-supplied data would allow arbitrary code execution on the server.
 
 Output is `"records"` (default) or `"base64"`.
 

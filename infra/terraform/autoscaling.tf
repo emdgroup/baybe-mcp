@@ -26,3 +26,35 @@ resource "aws_appautoscaling_policy" "gateway_requests" {
     scale_out_cooldown = 30
   }
 }
+
+# Outside business hours, pin capacity to 0 (max 0 too, so target tracking
+# can't scale it back up); restore the normal range in the morning.
+resource "aws_appautoscaling_scheduled_action" "gateway_scale_down" {
+  count              = var.business_hours_schedule == null ? 0 : 1
+  name               = "${local.name}-gateway-off-hours"
+  service_namespace  = aws_appautoscaling_target.gateway.service_namespace
+  resource_id        = aws_appautoscaling_target.gateway.resource_id
+  scalable_dimension = aws_appautoscaling_target.gateway.scalable_dimension
+  schedule           = var.business_hours_schedule.scale_down_cron
+  timezone           = var.business_hours_schedule.timezone
+
+  scalable_target_action {
+    min_capacity = 0
+    max_capacity = 0
+  }
+}
+
+resource "aws_appautoscaling_scheduled_action" "gateway_scale_up" {
+  count              = var.business_hours_schedule == null ? 0 : 1
+  name               = "${local.name}-gateway-business-hours"
+  service_namespace  = aws_appautoscaling_target.gateway.service_namespace
+  resource_id        = aws_appautoscaling_target.gateway.resource_id
+  scalable_dimension = aws_appautoscaling_target.gateway.scalable_dimension
+  schedule           = var.business_hours_schedule.scale_up_cron
+  timezone           = var.business_hours_schedule.timezone
+
+  scalable_target_action {
+    min_capacity = var.gateway_min_count
+    max_capacity = var.gateway_max_count
+  }
+}

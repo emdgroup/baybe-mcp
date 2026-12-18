@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import os
 import pkgutil
 from typing import Any
 
@@ -63,39 +64,55 @@ def _as_obj(value: Any) -> Any:
     return copy.deepcopy(value)
 
 
+# BayBE calls getattr(pd.DataFrame, constructor)(**data), so only allow known-safe
+# constructors rather than arbitrary DataFrame attributes.
+_ALLOWED_DATAFRAME_CONSTRUCTORS = frozenset({"from_records", "from_dict"})
+
+
 def _deserialize_dataframe(raw: Any) -> pd.DataFrame:
     """Deserialize a DataFrame from JSON input.
 
     Accepts either a JSON string or an already-parsed object (see ``_as_obj``),
-    in three formats:
-    - base64: a base64-encoded pickle string (BayBE native)
-    - constructor dict: {"constructor": "from_records", "data": [...]}
+    in two formats:
     - records: a plain JSON array [{"col": val}, ...]
-    """
-    # A raw base64 string is itself the payload; only parse actual JSON strings.
-    if isinstance(raw, str):
-        stripped = raw.strip()
-        if stripped[:1] in ("[", "{", '"'):
-            parsed: Any = json.loads(raw)
-        else:
-            parsed = raw  # base64 payload
-    else:
-        parsed = raw
+    - constructor dict: {"constructor": "from_records", "data": [...]}
 
-    # base64 string or constructor dict → let BayBE's converter handle it
-    if isinstance(parsed, str) or (
-        isinstance(parsed, dict) and "constructor" in parsed
-    ):
+    BayBE's base64 format is rejected: it is a pickle, and unpickling
+    client-supplied data allows arbitrary code execution.
+    """
+    if isinstance(raw, str) and raw.strip()[:1] not in ("[", "{"):
+        raise ValueError(
+            "base64/pickle DataFrame input is not supported. Provide a list of "
+            'record dicts or a dict with a "constructor" key.'
+        )
+    parsed = _as_obj(raw)
+
+    if isinstance(parsed, dict) and "constructor" in parsed:
+        if parsed["constructor"] not in _ALLOWED_DATAFRAME_CONSTRUCTORS:
+            raise ValueError(
+                f"Unsupported DataFrame constructor {parsed['constructor']!r}. "
+                f"Allowed: {sorted(_ALLOWED_DATAFRAME_CONSTRUCTORS)}."
+            )
         return converter.structure(parsed, pd.DataFrame)
 
-    # records format (list of dicts)
     if isinstance(parsed, list):
         return pd.DataFrame(parsed)
 
     raise ValueError(
-        "Unsupported measurements format. Provide a base64 string, "
-        'a dict with "constructor" key, or a list of record dicts.'
+        "Unsupported DataFrame format. Provide a list of record dicts or a dict "
+        'with a "constructor" key.'
     )
+
+
+def _require_path_component(value: Any, what: str) -> str:
+    """Reject names that could escape their directory or URL path segment."""
+    if (
+        not isinstance(value, str)
+        or value in ("", ".", "..")
+        or any(c in value for c in ("/", "\\", "\x00"))
+    ):
+        raise ValueError(f"Invalid {what}: {value!r}")
+    return value
 
 
 def _serialize_dataframe(df: pd.DataFrame, output_format: str) -> str:
@@ -204,6 +221,11 @@ def _types_payload() -> str:
 
 def _schema_payload(type_name: str) -> str:
     """Schema for a type, from cache if available, else computed live."""
+    try:
+        _require_path_component(type_name, "type name")
+    except ValueError as exc:
+        return json.dumps({"error": str(exc)})
+
     cached = _read_cached_json(f"schema/{type_name}.json")
     if cached is not None:
         return json.dumps(cached)
@@ -263,7 +285,13 @@ def _recipe_file_payload(topic: str, filename: str) -> str:
     """
     from baybe_mcp.cache import resolve_cache_dir
 
-    cache_path = resolve_cache_dir(_CACHE_DIR) / f"recipes/{topic}/{filename}"
+    try:
+        _require_path_component(topic, "recipe topic")
+        _require_path_component(filename, "recipe filename")
+    except ValueError as exc:
+        return json.dumps({"error": str(exc)})
+
+    cache_path = resolve_cache_dir(_CACHE_DIR) / "recipes" / topic / filename
     if cache_path.is_file():
         return cache_path.read_text()
 
@@ -310,7 +338,12 @@ def _concept_payload(name: str) -> str:
     """Raw content of a single concept page; fetched lazily and cached."""
     from baybe_mcp.cache import resolve_cache_dir
 
-    cache_path = resolve_cache_dir(_CACHE_DIR) / f"concepts/{name}.md"
+    try:
+        _require_path_component(name, "concept name")
+    except ValueError as exc:
+        return json.dumps({"error": str(exc)})
+
+    cache_path = resolve_cache_dir(_CACHE_DIR) / "concepts" / f"{name}.md"
     if cache_path.is_file():
         return cache_path.read_text()
 
@@ -547,8 +580,8 @@ def recommend(
         searchspace_json: BayBE SearchSpace as a JSON object or string.
         objective_json: BayBE Objective as a JSON object or string.
         measurements_json: Optional past measurements as a DataFrame. Accepts
-            records (a JSON array [{"col": val}, ...]), a constructor dict, or a
-            base64 string (BayBE native).
+            records (a JSON array [{"col": val}, ...]) or a constructor dict
+            ({"constructor": "from_records", "data": [...]}).
         recommender_json: Optional recommender config as a JSON object or
             string. Defaults to TwoPhaseMetaRecommender.
         pending_experiments_json: Optional pending experiments as a DataFrame
@@ -632,8 +665,8 @@ def predict(
         objective_json: BayBE Objective as a JSON object or string.
         candidates_json: Candidate points to predict for, as a DataFrame. Uses
             the same formats as measurements: records (a JSON array
-            [{"col": val}, ...]), a constructor dict, or a base64 string (BayBE
-            native). Only parameter columns are required (no target values).
+            [{"col": val}, ...]) or a constructor dict. Only parameter columns
+            are required (no target values).
         measurements_json: Past measurements used to train the surrogate, as a
             DataFrame (same formats as candidates). Required: the surrogate
             cannot be trained without data.
@@ -727,8 +760,8 @@ Args:
     objective_json: BayBE Objective as a JSON object or string.
     measurements_json: Past measurements used to train the surrogate and as
         SHAP background data, as a DataFrame. Accepts records (a JSON array
-        [{{"col": val}}, ...]), a constructor dict, or a base64 string (BayBE
-        native). Required: the surrogate cannot be trained without data.
+        [{{"col": val}}, ...]) or a constructor dict. Required: the surrogate
+        cannot be trained without data.
     surrogate_json: Optional surrogate config as a JSON object or string.
         Defaults to GaussianProcessSurrogate. For multi-target objectives
         (a ParetoObjective, or a DesirabilityObjective without
@@ -990,6 +1023,22 @@ def _ensure_resources(args) -> None:
         )
 
 
+def _transport_security(hosts: list[str]):
+    """DNS-rebinding protection that accepts the given public hostnames.
+
+    FastMCP's default (set when the server object is created with host
+    127.0.0.1) only accepts localhost, so requests addressed to a real
+    hostname behind a load balancer get "Invalid Host header".
+    """
+    from mcp.server.transport_security import TransportSecuritySettings
+
+    return TransportSecuritySettings(
+        enable_dns_rebinding_protection=True,
+        allowed_hosts=[form for h in hosts for form in (h, f"{h}:*")],
+        allowed_origins=[f"https://{h}" for h in hosts],
+    )
+
+
 def _run_server(args) -> None:
     """Start the MCP server with the given parsed arguments."""
     mcp.settings.log_level = args.log_level
@@ -997,6 +1046,8 @@ def _run_server(args) -> None:
     if args.transport == "streamable-http":
         mcp.settings.host = args.host
         mcp.settings.port = args.port
+        if args.allowed_hosts:
+            mcp.settings.transport_security = _transport_security(args.allowed_hosts)
         mcp.run(transport="streamable-http")
     else:
         mcp.run(transport="stdio")
@@ -1040,6 +1091,19 @@ def main(argv: list[str] | None = None) -> None:
         type=int,
         default=8000,
         help="Port to bind for HTTP transport (default: 8000).",
+    )
+    run_parser.add_argument(
+        "--allowed-host",
+        dest="allowed_hosts",
+        action="append",
+        default=[
+            h.strip()
+            for h in os.environ.get("BAYBEMCP_ALLOWED_HOSTS", "").split(",")
+            if h.strip()
+        ],
+        help="Hostname clients use to reach the HTTP server (repeatable; also "
+        "BAYBEMCP_ALLOWED_HOSTS, comma-separated). Without it, only localhost "
+        "Host headers are accepted.",
     )
     run_parser.add_argument(
         "--log-level",

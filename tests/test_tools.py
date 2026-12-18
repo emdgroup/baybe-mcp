@@ -145,19 +145,51 @@ class TestRecommend:
         assert isinstance(result, list)
         assert len(result) == 3
 
-    def test_recommend_with_measurements_base64(self):
-        """Recommendation with measurements in base64 format."""
+    def test_recommend_rejects_base64_pickle_measurements(self):
+        """base64 (pickle) input is refused, bare or JSON-quoted."""
         df = pd.DataFrame({"x1": [2.0, 4.0], "x2": [10.0, 30.0], "y": [0.3, 0.9]})
-        measurements = json.dumps(converter.unstructure(df))
-        result_str = recommend(
-            batch_size=2,
-            searchspace_json=SEARCHSPACE_JSON,
-            objective_json=OBJECTIVE_JSON,
-            measurements_json=measurements,
+        b64 = converter.unstructure(df)
+        for measurements in (b64, json.dumps(b64)):
+            result = json.loads(
+                recommend(
+                    batch_size=2,
+                    searchspace_json=SEARCHSPACE_JSON,
+                    objective_json=OBJECTIVE_JSON,
+                    measurements_json=measurements,
+                )
+            )
+            assert "error" in result
+            assert "not supported" in result["error"]
+
+    def test_recommend_with_measurements_constructor_dict(self):
+        """Constructor-dict measurements are accepted."""
+        measurements = {
+            "constructor": "from_records",
+            "data": [{"x1": 2.0, "x2": 10.0, "y": 0.3}],
+        }
+        result = json.loads(
+            recommend(
+                batch_size=2,
+                searchspace_json=SEARCHSPACE_JSON,
+                objective_json=OBJECTIVE_JSON,
+                measurements_json=measurements,
+            )
         )
-        result = json.loads(result_str)
         assert isinstance(result, list)
         assert len(result) == 2
+
+    def test_recommend_rejects_unknown_dataframe_constructor(self):
+        """Only allow-listed DataFrame constructors may be invoked."""
+        result = json.loads(
+            recommend(
+                batch_size=1,
+                searchspace_json=SEARCHSPACE_JSON,
+                objective_json=OBJECTIVE_JSON,
+                measurements_json={"constructor": "to_csv", "path_or_buf": "x"},
+            )
+        )
+        assert "error" in result
+        assert "Unsupported DataFrame constructor" in result["error"]
 
     def test_recommend_output_base64(self):
         """Output in base64 format should be a base64-encoded string."""
